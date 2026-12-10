@@ -1,1 +1,33 @@
-Freight Rate PredictionPredicts the posted rate for a freight load from lane, equipment, distance, weight, date, and market signals.Approach Target transformation: modeled rate-per-mile (posted_rate / distance) instead of raw rate, then multiplied predictions back by distance. This removes the dominant distance effect and lets the model learn pricing behavior.Cleaning: took absolute value of weight (negative entries were data errors), imputed missing weight with the mean, and imputed missing market_index with the median within each pickup city, falling back to the overall median.Features: one-hot encoded pickup, delivery, and equipment; extracted month, day, and day-of-week from date.Engineered signals: deviation of quote_signal and market_index from their neutral value of 2.0 (qs_bin, mi_bin), plus an interaction between distance and quote-signal deviation.Model: Linear Regression. It matched or beat more complex models in validation while staying interpretable and robust.Validation Held out the most recent period (October) as a time-based validation set, since random splits leak future market conditions into training.MAE:112 RMSE: 644 December chartThe December file contains no market_index or quote_signal, so both were set to their neutral value of 2.0, isolating the effect of date alone on the fixed Lexington to Fort Wayne lane.Files:validation_predictions_template (1).csv: 12,000 predictionsdata/december_chart_inputs.csv: 31 December predictions scorer_results/candidate_december.png: December rate chart
+# Freight Rate Forecasting
+
+Forecasting future freight rates from historical shipment data using time-based validation and model comparison.
+
+## Problem
+Predict December freight rates using pickup/delivery lane, distance, weight, equipment type, date, and market index.
+
+## Data Challenges
+- ~48,000 messy shipment records
+- Invalid and negative weight values
+- Missing weight and market_index values
+- Outliers in freight rate
+- 64 pickup cities and 64 delivery cities
+- Market index unavailable for the future prediction period
+
+## Approach
+- Cleaned invalid weights, handled missing values, and checked duplicates and outliers
+- Engineered lane, distance, equipment, and date/seasonality features
+- Checked for leakage in quote-related features
+- Used time-based train/validation split instead of random split, because the task is forecasting future dates
+- Compared multiple models using RMSE
+- Selected MA(1,12,6,44) as the best-performing model
+- Generated validation predictions and December forecasts, handling the missing future market index
+
+## Results
+- Best model selected by lowest validation RMSE
+- Outputs: validation_predictions.csv and December predictions
+
+## Tech Stack
+Python, Pandas, NumPy, Scikit-learn, Matplotlib
+
+## Note
+Dataset is not included due to confidentiality. Code demonstrates the full cleaning, feature engineering, validation, and forecasting pipeline.
